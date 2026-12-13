@@ -111,17 +111,48 @@ export default {
     }
   },
 
-  methods: {
-    submitForm() {
-      if (this.errors.length > 0) {
-        alert("Please enter a valid password!");
-        return;
-      }
+methods: {
+    async submitForm() {
+        // Check if the password is valid
+        if (this.errors.length > 0) {
+            alert("Please enter a valid password!");
+            return;
+        }
 
-      alert("Sign up successful!");
+        try {
+            // Send email and password to the backend
+            const response = await fetch('http://localhost:3000/signup', {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                credentials: 'include',
+
+                body: JSON.stringify({
+                    email: this.email,
+                    password: this.password
+                })
+            });
+
+            const data = await response.json();
+
+            // Check if registration was successful
+            if (response.ok) {
+                alert("Sign up successful!");
+                this.$router.push('/');
+            } else {
+                alert(data.message);
+            }
+
+        } catch (error) {
+            console.error(error);
+            alert("Could not connect to the server!");
+        }
     }
-  }
-};
+}
+}
 </script>
 
 <style scoped>
