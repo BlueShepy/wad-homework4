@@ -23,10 +23,24 @@ const routes = [
     component: ContactsView
 },
 
-  {
+    {
     path: '/login',
     name: 'login',
     component: LoginView
+},
+
+  {
+    path: '/addpost',
+    name: 'addpost',
+    component: () => import('../views/AddPostView.vue'),
+    meta: { requiresAuth: true }
+},
+
+  {
+    path: '/post/:id',
+    name: 'apost',
+    component: () => import('../views/APostView.vue'),
+    meta: { requiresAuth: true }
 }
 
 ]
