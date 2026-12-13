@@ -10,7 +10,7 @@ const jwt = require('jsonwebtoken');
 const app = express();
 
 app.use(cors({
-    origin: 'http://localhost:8080',
+    origin: ['http://localhost:8080', 'http://localhost:8081'],
     credentials: true
 }));
 
@@ -213,6 +213,92 @@ app.get('/auth', requireAuth, async (req, res) => {
     }
 });
 
+// Get all posts (newest first)
+app.get('/posts', requireAuth, async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM posts ORDER BY date DESC');
+        res.json(result.rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Could not get posts' });
+    }
+});
+
+// Get one post
+app.get('/posts/:id', requireAuth, async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM posts WHERE id = $1', [req.params.id]);
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: 'Post not found' });
+        }
+        res.json(result.rows[0]);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Could not get post' });
+    }
+});
+
+// Add a new post (date is set automatically by the database)
+app.post('/posts', requireAuth, async (req, res) => {
+    const { body } = req.body;
+    if (typeof body !== 'string' || !body.trim()) {
+        return res.status(400).json({ message: 'Post body is required' });
+    }
+    try {
+        const result = await pool.query('INSERT INTO posts (body) VALUES ($1) RETURNING *', [body]);
+        res.status(201).json(result.rows[0]);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Could not add post' });
+    }
+});
+
+// Update a post
+app.put('/posts/:id', requireAuth, async (req, res) => {
+    const { body } = req.body;
+    if (typeof body !== 'string' || !body.trim()) {
+        return res.status(400).json({ message: 'Post body is required' });
+    }
+    try {
+        const result = await pool.query(
+            'UPDATE posts SET body = $1 WHERE id = $2 RETURNING *',
+            [body, req.params.id]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: 'Post not found' });
+        }
+        res.json(result.rows[0]);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Could not update post' });
+    }
+});
+
+// Delete all posts
+app.delete('/posts', requireAuth, async (req, res) => {
+    try {
+        await pool.query('DELETE FROM posts');
+        res.json({ message: 'All posts deleted' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Could not delete posts' });
+    }
+});
+
+// Delete one post
+app.delete('/posts/:id', requireAuth, async (req, res) => {
+    try {
+        const result = await pool.query('DELETE FROM posts WHERE id = $1 RETURNING id', [req.params.id]);
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: 'Post not found' });
+        }
+        res.json({ message: 'Post deleted' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Could not delete post' });
+    }
+});
+
     try {
         await pool.query('SELECT 1');
 
@@ -246,5 +332,7 @@ app.get('/auth', requireAuth, async (req, res) => {
         console.error('Database setup failed:', error);
     }
 }
+
+
 
 startServer();
