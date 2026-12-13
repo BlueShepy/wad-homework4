@@ -1,6 +1,6 @@
 <template>
   <div class="home">
-    <button class="btn" @click="logout">Logout</button>
+ 
 
     <section class="posts">
       <p v-if="posts.length === 0" class="empty">No posts yet.</p>
