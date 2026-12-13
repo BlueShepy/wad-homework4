@@ -3,9 +3,7 @@
   <div class="home">
 
     <section class="posts">
-                  <button class="logout-btn" @click="logout">
-    Logout
-</button>
+
       <PostItem
         v-for="post in allPosts"
         :key="post.id"
@@ -23,35 +21,37 @@ import PostItem from '@/components/PostItem.vue'
 
 export default {
   name: 'HomeView',
+
   components: { PostItem },
+
   computed: {
     ...mapGetters(['allPosts'])
   },
+
   methods: {
-    ...mapActions(['resetLikes'])
-    
-  },
-  async logout() {
-    try {
+    ...mapActions(['resetLikes']),
+
+    async logout() {
+      try {
         const response = await fetch('http://localhost:3000/logout', {
-            method: 'POST',
-            credentials: 'include'
+          method: 'POST',
+          credentials: 'include'
         });
 
         if (response.ok) {
-            this.$router.push('/login');
+          this.$router.push('/login');
+        } else {
+          alert("Logout failed!");
         }
 
-    } catch (error) {
+      } catch (error) {
         console.error(error);
         alert("Logout failed!");
+      }
     }
-}
-}
-
-
+  }
+};
 </script>
-
 <style scoped>
 .posts {
   display: flex;

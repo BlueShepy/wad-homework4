@@ -185,10 +185,32 @@ app.post('/logout', (req, res) => {
 });
 
 // Check if the user is logged in
-app.get('/auth', requireAuth, (req, res) => {
-    res.json({
-        authenticated: true
-    });
+app.get('/auth', requireAuth, async (req, res) => {
+    try {
+        const result = await pool.query(
+            'SELECT email FROM users WHERE id = $1',
+            [req.user.id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(401).json({
+                authenticated: false
+            });
+        }
+
+        res.set('Cache-Control', 'no-store');
+
+        res.json({
+            authenticated: true,
+            email: result.rows[0].email
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: 'Authentication failed'
+        });
+    }
 });
 
     try {
